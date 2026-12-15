@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agritrace.mapper.TraceBatchMapper">
+
+    <insert id="insert" parameterType="com.agritrace.entity.TraceBatch"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO trace_batch (batch_no, trace_code, product_id, base_id, producer_id, produce_date,
+                                 quantity, unit, current_stage, status, remark)
+        VALUES (#{batchNo}, #{traceCode}, #{productId}, #{baseId}, #{producerId}, #{produceDate},
+                #{quantity}, #{unit}, #{currentStage}, #{status}, #{remark})
+    </insert>
+
+    <select id="selectById" resultType="com.agritrace.entity.TraceBatch">
+        SELECT id, batch_no, trace_code, product_id, base_id, producer_id, produce_date, quantity, unit,
+               current_stage, status, remark, created_at, updated_at
+        FROM trace_batch WHERE id = #{id}
+    </select>
+
+    <select id="selectByTraceCode" resultType="com.agritrace.entity.TraceBatch">
+        SELECT id, batch_no, trace_code, product_id, base_id, producer_id, produce_date, quantity, unit,
+               current_stage, status, remark, created_at, updated_at
+        FROM trace_batch WHERE trace_code = #{traceCode}
+    </select>
+
+    <!-- 批次详情：批次 + 产品 + 品类 + 基地 + 企业 多表关联 -->
+    <sql id="Detail_Select">
+        SELECT b.id,
+               b.batch_no,
+               b.trace_code,
+               b.product_id,
+               p.product_name,
+               p.spec,
+               p.cover_url,
+               p.description,
+               c.name          AS category_name,
+               b.base_id,
+               fb.base_name,
+               fb.location     AS base_location,
+               b.producer_id,
+               u.real_name     AS producer_name,
+               u.org_name      AS producer_org,
+               b.produce_date,
+               b.quantity,
+               b.unit,
+               b.current_stage,
+               b.status,
+               b.remark,
+               b.created_at
+        FROM trace_batch b
+                 LEFT JOIN product p ON p.id = b.product_id
+                 LEFT JOIN product_category c ON c.id = p.category_id
+                 LEFT JOIN farm_base fb ON fb.id = b.base_id
+                 LEFT JOIN sys_user u ON u.id = b.producer_id
+    </sql>
+
+    <select id="selectDetail" resultType="com.agritrace.vo.BatchDetailVO">
+        <include refid="Detail_Select"/>
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="selectDetailByCode" resultType="com.agritrace.vo.BatchDetailVO">
+        <include refid="Detail_Select"/>
+        WHERE b.trace_code = #{traceCode}
+    </select>
+
+    <sql id="Page_Where">
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (b.batch_no LIKE CONCAT('%', #{q.keyword}, '%')
+                OR b.trace_code LIKE CONCAT('%', #{q.keyword}, '%')
+                OR p.product_name LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.stage != null and q.stage != ''">
+                AND b.current_stage = #{q.stage}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                AND b.status = #{q.status}
+            </if>
+            <if test="q.productId != null">
+                AND b.product_id = #{q.productId}
+            </if>
+            <if test="producerId != null">
+                AND b.producer_id = #{producerId}
+            </if>
+            <if test="farmerId != null">
+                AND EXISTS (SELECT 1 FROM farm_base fb2
+                            WHERE fb2.id = b.base_id AND fb2.manager_id = #{farmerId})
+            </if>
+        </where>
+    </sql>
+
+    <sql id="List_Select">
+        SELECT b.id,
+               b.batch_no,
+               b.trace_code,
+               b.product_id,
+               p.product_name,
+               p.cover_url,
+               c.name      AS category_name,
+               b.base_id,
+               fb.base_name,
+               b.producer_id,
+               u.org_name  AS producer_org,
+               b.produce_date,
+               b.quantity,
+               b.unit,
+               b.current_stage,
+               b.status,
+               b.created_at
+        FROM trace_batch b
+                 LEFT JOIN product p ON p.id = b.product_id
+                 LEFT JOIN product_category c ON c.id = p.category_id
+                 LEFT JOIN farm_base fb ON fb.id = b.base_id
+                 LEFT JOIN sys_user u ON u.id = b.producer_id
+    </sql>
+
+    <select id="selectPage" resultType="com.agritrace.vo.BatchVO">
+        <include refid="List_Select"/>
+        <include refid="Page_Where"/>
+        ORDER BY b.created_at DESC, b.id DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM trace_batch b
+                 LEFT JOIN product p ON p.id = b.product_id
+        <include refid="Page_Where"/>
+    </select>
+
+    <update id="updateStage">
+        UPDATE trace_batch
+        SET current_stage = #{stage}, status = #{status}
+        WHERE id = #{id}
+          AND current_stage = #{expectedStage}
+          AND status &lt;&gt; 'RECALLED'
+    </update>
+
+    <update id="recall">
+        UPDATE trace_batch SET status = 'RECALLED' WHERE id = #{id} AND status &lt;&gt; 'RECALLED'
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM trace_batch WHERE id = #{id}
+    </delete>
+
+    <select id="countByProduct" resultType="long">
+        SELECT COUNT(*) FROM trace_batch WHERE product_id = #{productId}
+    </select>
+
+    <select id="countByBase" resultType="long">
+        SELECT COUNT(*) FROM trace_batch WHERE base_id = #{baseId}
+    </select>
+
+    <select id="countByCodePrefix" resultType="int">
+        SELECT COUNT(*) FROM trace_batch WHERE trace_code LIKE CONCAT(#{prefix}, '%')
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM trace_batch
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM trace_batch WHERE status = #{status}
+    </select>
+
+    <select id="countByProducer" resultType="long">
+        SELECT COUNT(*) FROM trace_batch WHERE producer_id = #{producerId}
+    </select>
+
+    <select id="countGroupByStage" resultType="com.agritrace.vo.StageStatVO">
+        SELECT current_stage AS stage, COUNT(*) AS count
+        FROM trace_batch
+        GROUP BY current_stage
+    </select>
+
+    <select id="selectRecent" resultType="com.agritrace.vo.BatchVO">
+        <include refid="List_Select"/>
+        ORDER BY b.created_at DESC, b.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectForExport" resultType="com.agritrace.vo.BatchVO">
+        <include refid="List_Select"/>
+        <include refid="Page_Where"/>
+        ORDER BY b.created_at DESC, b.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectBatchTrend" resultType="com.agritrace.vo.TrendVO">
+        SELECT DATE_FORMAT(created_at, '%m-%d') AS date, COUNT(*) AS batches, 0 AS queries
+        FROM trace_batch
+        WHERE created_at &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE_FORMAT(created_at, '%m-%d')
+        ORDER BY date ASC
+    </select>
+</mapper>

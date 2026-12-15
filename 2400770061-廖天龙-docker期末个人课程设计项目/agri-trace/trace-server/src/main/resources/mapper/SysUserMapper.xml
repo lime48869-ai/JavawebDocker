@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agritrace.mapper.SysUserMapper">
+
+    <sql id="Base_Column_List">
+        id, username, password_hash, real_name, role, phone, org_name, avatar, status, created_at, updated_at
+    </sql>
+
+    <select id="selectById" resultType="com.agritrace.entity.SysUser">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByUsername" resultType="com.agritrace.entity.SysUser">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="com.agritrace.entity.SysUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password_hash, real_name, role, phone, org_name, avatar, status)
+        VALUES (#{username}, #{passwordHash}, #{realName}, #{role}, #{phone}, #{orgName}, #{avatar}, #{status})
+    </insert>
+
+    <update id="updateProfile" parameterType="com.agritrace.entity.SysUser">
+        UPDATE sys_user
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="orgName != null">org_name = #{orgName},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE sys_user SET password_hash = #{passwordHash} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE sys_user SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateRole">
+        UPDATE sys_user SET role = #{role} WHERE id = #{id}
+    </update>
+
+    <!-- 用户分页：动态条件查询 -->
+    <sql id="Page_Where">
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (username LIKE CONCAT('%', #{q.keyword}, '%')
+                OR real_name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR org_name LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.role != null and q.role != ''">
+                AND role = #{q.role}
+            </if>
+            <if test="q.status != null">
+                AND status = #{q.status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="com.agritrace.vo.UserVO">
+        SELECT id, username, real_name, role, phone, org_name, avatar, status, created_at
+        FROM sys_user
+        <include refid="Page_Where"/>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM sys_user
+        <include refid="Page_Where"/>
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM sys_user
+    </select>
+
+    <select id="countByRole" resultType="long">
+        SELECT COUNT(*) FROM sys_user WHERE role = #{role}
+    </select>
+</mapper>

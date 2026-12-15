@@ -1,0 +1,51 @@
+# ============================================================
+# 后端镜像：多阶段构建
+#   阶段一 maven 编译打包（不把源码与构建工具带入运行镜像）
+#   阶段二 仅保留 JRE + jar，非 root 用户运行
+# 构建（在仓库根目录执行）：
+#   docker build -f deploy/docker/Dockerfile.server -t agritrace/server:1.0.0 .
+# ============================================================
+
+# ---------- 构建阶段 ----------
+FROM maven:3.9-eclipse-temurin-17 AS builder
+WORKDIR /build
+
+# Maven 镜像配置（默认阿里云公共仓库，国内构建更快）
+COPY deploy/docker/maven-settings.xml /root/.m2/settings.xml
+
+# 先复制 pom 并预下载依赖，利用镜像层缓存加速二次构建
+COPY trace-server/pom.xml ./
+RUN mvn -B -q dependency:go-offline
+
+COPY trace-server/src ./src
+RUN mvn -B -q clean package -DskipTests
+
+# ---------- 运行阶段 ----------
+FROM eclipse-temurin:17-jre-alpine
+
+LABEL maintainer="agri-trace" \
+      description="农产品质量安全溯源平台 - 后端服务"
+
+ENV TZ=Asia/Shanghai \
+    JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC" \
+    SPRING_PROFILES_ACTIVE=prod
+
+RUN apk add --no-cache tzdata curl \
+    && addgroup -S app \
+    && adduser -S app -G app \
+    && mkdir -p /app/uploads \
+    && chown -R app:app /app
+
+WORKDIR /app
+
+COPY --from=builder /build/target/app.jar /app/app.jar
+
+USER app
+
+EXPOSE 8080
+
+# 容器健康检查：Spring Boot Actuator
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8080/actuator/health || exit 1
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Duser.timezone=Asia/Shanghai -jar /app/app.jar"]

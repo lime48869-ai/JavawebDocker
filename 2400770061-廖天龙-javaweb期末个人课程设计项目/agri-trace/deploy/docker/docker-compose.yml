@@ -1,0 +1,125 @@
+# ============================================================
+# Docker Compose：四容器编排（app / mysql / redis / nginx）
+# 启动：cd deploy/docker && cp .env.example .env && docker compose up -d --build
+# ============================================================
+name: agri-trace
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: agri-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-agri_trace}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-authentication-plugin=mysql_native_password
+    ports:
+      # 默认只绑定回环地址：调试可用客户端从宿主机连，公网不可达
+      - "${BIND_ADDR:-127.0.0.1}:${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动执行建表与演示数据
+      - ../../sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - agri-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: agri-redis
+    restart: unless-stopped
+    # 启用密码：未认证的 Redis 暴露在宿主机端口上等于把会话缓存交出去
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-redis123456}"]
+    ports:
+      # 默认只绑定回环地址，容器之间走 agri-net，不需要对公网开放
+      - "${BIND_ADDR:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis123456}", "--no-auth-warning", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - agri-net
+
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.server
+    image: agritrace/server:1.0.0
+    container_name: agri-app
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: ${MYSQL_DATABASE:-agri_trace}
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123456}
+      JWT_SECRET: ${JWT_SECRET:-agri-trace-platform-jwt-secret-key-2026-gz}
+      # 与校园订购平台共享的服务密钥：两边必须完全一致，否则内部调用会被拒绝
+      TRACE_ACCESS_ENABLED: ${TRACE_ACCESS_ENABLED:-true}
+      TRACE_ACCESS_SECRET: ${TRACE_ACCESS_SECRET:-agri-trace-order-2026}
+      # true 时使用示例密钥将直接拒绝启动（生产必须开启，见 README 2.5）
+      SECURITY_STRICT: ${SECURITY_STRICT:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-true}
+      UPLOAD_DIR: /app/uploads
+      TZ: Asia/Shanghai
+    ports:
+      # 需要被订购平台容器跨网络调用，默认监听全部地址；可用 BIND_ADDR 收敛
+      - "${BIND_ADDR_API:-0.0.0.0}:${APP_PORT:-18080}:8080"
+    volumes:
+      - upload-data:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - agri-net
+
+  nginx:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.web
+    image: agritrace/web:1.0.0
+    container_name: agri-nginx
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - agri-net
+
+volumes:
+  mysql-data:
+    name: agri-mysql-data
+  redis-data:
+    name: agri-redis-data
+  upload-data:
+    name: agri-upload-data
+
+networks:
+  agri-net:
+    name: agri-net
+    driver: bridge

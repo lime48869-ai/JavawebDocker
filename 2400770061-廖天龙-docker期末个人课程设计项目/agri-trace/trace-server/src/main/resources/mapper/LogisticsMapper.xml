@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agritrace.mapper.LogisticsMapper">
+
+    <insert id="insert" parameterType="com.agritrace.entity.Logistics"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO logistics (batch_id, carrier, tracking_no, from_location, to_location, ship_time, receive_time,
+                               status)
+        VALUES (#{batchId}, #{carrier}, #{trackingNo}, #{fromLocation}, #{toLocation}, #{shipTime}, #{receiveTime},
+                #{status})
+    </insert>
+
+    <update id="update" parameterType="com.agritrace.entity.Logistics">
+        UPDATE logistics
+        <set>
+            <if test="carrier != null">carrier = #{carrier},</if>
+            <if test="trackingNo != null">tracking_no = #{trackingNo},</if>
+            <if test="fromLocation != null">from_location = #{fromLocation},</if>
+            <if test="toLocation != null">to_location = #{toLocation},</if>
+            <if test="shipTime != null">ship_time = #{shipTime},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByBatchId" resultType="com.agritrace.vo.LogisticsVO">
+        SELECT id, carrier, tracking_no, from_location, to_location, ship_time, receive_time, status
+        FROM logistics
+        WHERE batch_id = #{batchId}
+        ORDER BY ship_time DESC, id DESC
+    </select>
+
+    <select id="selectLatestByBatchId" resultType="com.agritrace.entity.Logistics">
+        SELECT id, batch_id, carrier, tracking_no, from_location, to_location, ship_time, receive_time, status,
+               created_at
+        FROM logistics
+        WHERE batch_id = #{batchId}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="countByBatchId" resultType="long">
+        SELECT COUNT(*) FROM logistics WHERE batch_id = #{batchId}
+    </select>
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agritrace.mapper.ConsumerQueryLogMapper">
+
+    <insert id="insert" parameterType="com.agritrace.entity.ConsumerQueryLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO consumer_query_log (trace_code, query_ip, query_time)
+        VALUES (#{traceCode}, #{queryIp}, #{queryTime})
+    </insert>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM consumer_query_log
+    </select>
+
+    <select id="countToday" resultType="long">
+        SELECT COUNT(*) FROM consumer_query_log WHERE DATE(query_time) = CURDATE()
+    </select>
+
+    <select id="countByCode" resultType="long">
+        SELECT COUNT(*) FROM consumer_query_log WHERE trace_code = #{traceCode}
+    </select>
+
+    <select id="selectQueryTrend" resultType="com.agritrace.vo.TrendVO">
+        SELECT DATE_FORMAT(query_time, '%m-%d') AS date, 0 AS batches, COUNT(*) AS queries
+        FROM consumer_query_log
+        WHERE query_time &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE_FORMAT(query_time, '%m-%d')
+        ORDER BY date ASC
+    </select>
+</mapper>

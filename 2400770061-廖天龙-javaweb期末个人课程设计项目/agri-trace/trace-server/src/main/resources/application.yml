@@ -1,0 +1,129 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: trace-server
+
+  # ---------- 数据源：全部支持环境变量覆盖，便于容器部署 ----------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:agri_trace}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  # ---------- Redis ----------
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+# ---------- MyBatis ----------
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.agritrace.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
+# ---------- 业务自定义配置 ----------
+agri:
+  # 安全配置检查：true 时若仍使用示例密钥/缺密钥则拒绝启动（生产必须开启）
+  security:
+    strict: ${SECURITY_STRICT:false}
+  jwt:
+    # HS256 要求密钥长度 >= 32 字节，生产环境务必通过 Secret 注入
+    secret: ${JWT_SECRET:agri-trace-platform-jwt-secret-key-2026-gz}
+    expire-seconds: ${JWT_EXPIRE:86400}
+    header: Authorization
+    prefix: "Bearer "
+  upload:
+    dir: ${UPLOAD_DIR:./uploads}
+    url-prefix: /uploads/
+  cache:
+    enabled: ${CACHE_ENABLED:true}
+    trace-ttl-seconds: 300
+  trace:
+    province-prefix: GZ
+    # 二维码指向的消费者溯源页地址（部署时改为对外域名）
+    public-base-url: ${TRACE_PUBLIC_BASE_URL:http://localhost/trace/}
+    # 溯源码访问控制：完整履历仅对购买者、内部服务、监管账号开放
+    # 巡检平台（agri-patrol）推送巡检结果用的服务密钥
+    patrol:
+      secret: ${PATROL_SERVICE_SECRET:patrol-trace-2026}
+    access:
+      enabled: ${TRACE_ACCESS_ENABLED:true}
+      # 与校园平台共享的密钥，必须两边一致
+      secret: ${TRACE_ACCESS_SECRET:agri-trace-order-2026}
+      ticket-ttl-seconds: ${TRACE_ACCESS_TTL:300}
+
+# ---------- 接口文档 ----------
+springdoc:
+  api-docs:
+    # 生产建议关闭：API_DOCS_ENABLED=false
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  group-configs:
+    - group: default
+      paths-to-match: /api/**
+      packages-to-scan: com.agritrace.controller
+
+knife4j:
+  enable: ${API_DOCS_ENABLED:true}
+  setting:
+    language: zh_cn
+
+# ---------- 健康检查（容器探针） ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  health:
+    # Redis 仅作查询缓存，故障时应用会自动降级为本地缓存，
+    # 因此不参与存活判定，避免缓存故障导致容器被反复重启
+    redis:
+      enabled: false
+
+# ---------- 日志 ----------
+logging:
+  level:
+    root: info
+    com.agritrace: debug
+    com.agritrace.mapper: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

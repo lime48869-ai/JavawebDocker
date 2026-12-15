@@ -1,0 +1,29 @@
+# ---------- Java ----------
+trace-server/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+uploads/
+
+# ---------- Node ----------
+trace-web/node_modules/
+trace-web/dist/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------- IDE ----------
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ---------- 系统 ----------
+.DS_Store
+Thumbs.db
+
+# ---------- 环境与密钥 ----------
+deploy/docker/.env
+*.local

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agritrace.mapper.ProductMapper">
+
+    <sql id="Base_Column_List">
+        id, category_id, product_name, spec, unit, producer_id, base_id, description, cover_url, status,
+        created_at, updated_at
+    </sql>
+
+    <!-- 多表关联：品类 + 生产企业 + 产地基地 -->
+    <sql id="Detail_Select">
+        SELECT p.id,
+               p.category_id,
+               c.name        AS category_name,
+               p.product_name,
+               p.spec,
+               p.unit,
+               p.producer_id,
+               u.real_name   AS producer_name,
+               u.org_name    AS producer_org,
+               p.base_id,
+               b.base_name,
+               p.description,
+               p.cover_url,
+               p.status,
+               p.created_at
+        FROM product p
+                 LEFT JOIN product_category c ON c.id = p.category_id
+                 LEFT JOIN sys_user u ON u.id = p.producer_id
+                 LEFT JOIN farm_base b ON b.id = p.base_id
+    </sql>
+
+    <select id="selectById" resultType="com.agritrace.entity.Product">
+        SELECT <include refid="Base_Column_List"/>
+        FROM product WHERE id = #{id}
+    </select>
+
+    <select id="selectDetail" resultType="com.agritrace.vo.ProductVO">
+        <include refid="Detail_Select"/>
+        WHERE p.id = #{id}
+    </select>
+
+    <sql id="Page_Where">
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (p.product_name LIKE CONCAT('%', #{q.keyword}, '%')
+                OR p.spec LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.categoryId != null">
+                AND (p.category_id = #{q.categoryId} OR c.parent_id = #{q.categoryId})
+            </if>
+            <if test="q.status != null">
+                AND p.status = #{q.status}
+            </if>
+            <if test="producerId != null">
+                AND p.producer_id = #{producerId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="com.agritrace.vo.ProductVO">
+        <include refid="Detail_Select"/>
+        <include refid="Page_Where"/>
+        ORDER BY p.created_at DESC, p.id DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM product p
+                 LEFT JOIN product_category c ON c.id = p.category_id
+        <include refid="Page_Where"/>
+    </select>
+
+    <insert id="insert" parameterType="com.agritrace.entity.Product"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (category_id, product_name, spec, unit, producer_id, base_id, description, cover_url, status)
+        VALUES (#{categoryId}, #{productName}, #{spec}, #{unit}, #{producerId}, #{baseId}, #{description},
+                #{coverUrl}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.agritrace.entity.Product">
+        UPDATE product
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="baseId != null">base_id = #{baseId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE product SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM product
+    </select>
+
+    <select id="countByProducer" resultType="long">
+        SELECT COUNT(*) FROM product WHERE producer_id = #{producerId}
+    </select>
+
+    <select id="countByBase" resultType="long">
+        SELECT COUNT(*) FROM product WHERE base_id = #{baseId}
+    </select>
+</mapper>

@@ -1,0 +1,25 @@
+# ============================================================
+# 统一外部入口：Ingress → web Service
+# 本地测试可执行：echo "127.0.0.1 agri-trace.local" >> /etc/hosts
+# ============================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agri-ingress
+  namespace: agri-trace
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: agri-trace.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80

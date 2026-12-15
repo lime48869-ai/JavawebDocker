@@ -1,0 +1,376 @@
+/* ============================================================
+   黔源溯 · 贵州山地农产品质量安全溯源平台
+   设计语言：山岚清雅 · 质检档案（Mountain Mist Botanical & Precision Ledger）
+   ============================================================ */
+:root {
+  --tr-pine: #14452f;
+  --tr-pine-mid: #1d5c40;
+  --tr-pine-soft: #edf5f0;
+  --tr-pine-tint: #f4f8f5;
+  --tr-moss: #2e7d5b;
+  --tr-amber: #b45309;
+  --tr-amber-soft: #fef3c7;
+  --tr-danger: #b91c1c;
+  --tr-danger-soft: #fee2e2;
+
+  --tr-bg: #f5f7f4;
+  --tr-surface: #ffffff;
+  --tr-surface-subtle: #f8faf8;
+  --tr-border: #e2e8e2;
+  --tr-border-strong: #cdd7cd;
+  --tr-text: #14221b;
+  --tr-text-secondary: #53665c;
+  --tr-text-muted: #7c8f84;
+
+  --tr-radius-sm: 8px;
+  --tr-radius: 12px;
+  --tr-radius-lg: 16px;
+  --tr-shadow-xs: 0 1px 2px rgba(16, 36, 26, 0.04);
+  --tr-shadow-sm: 0 2px 8px rgba(16, 36, 26, 0.05);
+  --tr-shadow-md: 0 8px 24px rgba(16, 36, 26, 0.08);
+
+  /* 兼容旧变量名，确保局部视图无缝衔接 */
+  --agri-primary: var(--tr-pine);
+  --agri-primary-light: var(--tr-moss);
+  --agri-primary-dark: #0e3322;
+  --agri-accent: var(--tr-amber);
+  --agri-bg: var(--tr-bg);
+  --agri-card: var(--tr-surface);
+  --agri-border: var(--tr-border);
+  --agri-text: var(--tr-text);
+  --agri-text-primary: var(--tr-text);
+  --agri-text-secondary: var(--tr-text-secondary);
+  --agri-radius: var(--tr-radius);
+  --agri-shadow: var(--tr-shadow-xs);
+
+  /* 覆盖 Element Plus 设计令牌 */
+  --el-color-primary: #14452f;
+  --el-color-primary-light-3: #3b6d55;
+  --el-color-primary-light-5: #6c9883;
+  --el-color-primary-light-7: #a5c3b5;
+  --el-color-primary-light-8: #c6dbd0;
+  --el-color-primary-light-9: #edf5f0;
+  --el-color-primary-dark-2: #0e3322;
+  --el-color-success: #15803d;
+  --el-color-warning: #b45309;
+  --el-color-danger: #b91c1c;
+  --el-border-color: #dce3dc;
+  --el-border-color-light: #e7ede7;
+  --el-border-radius-base: 8px;
+  --el-font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--tr-bg);
+  color: var(--tr-text);
+  font-family: var(--el-font-family);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--tr-pine);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+a:hover {
+  color: var(--tr-moss);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tr-pine);
+  outline-offset: 2px;
+}
+
+/* ---------- 页面容器与标题 ---------- */
+.page-container {
+  padding: 24px 28px 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--tr-text);
+  line-height: 1.25;
+}
+
+.page-header .subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--tr-text-secondary);
+}
+
+/* ---------- 纸面卡片 ---------- */
+.card {
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-border);
+  border-radius: var(--tr-radius);
+  box-shadow: var(--tr-shadow-xs);
+  padding: 20px 22px;
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tr-text);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* ---------- 筛选与工具栏 ---------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--tr-border);
+}
+
+.filter-bar .el-input,
+.filter-bar .el-select {
+  width: 210px;
+}
+
+.pagination-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+/* ---------- 排版与辅助类 ---------- */
+.muted {
+  color: var(--tr-text-secondary);
+  font-size: 13px;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, Monaco, monospace;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-primary {
+  color: var(--tr-pine);
+  font-weight: 600;
+}
+
+.text-danger {
+  color: var(--tr-danger);
+}
+
+.text-warning {
+  color: var(--tr-amber);
+}
+
+.text-success {
+  color: #15803d;
+}
+
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+
+.flex {
+  display: flex;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+
+/* ---------- KPI 指标卡片 ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-border);
+  border-radius: var(--tr-radius);
+  padding: 18px 20px;
+  box-shadow: var(--tr-shadow-xs);
+  position: relative;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--tr-border-strong);
+  box-shadow: var(--tr-shadow-sm);
+}
+
+.stat-card .label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tr-text-secondary);
+}
+
+.stat-card .value {
+  margin-top: 10px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--tr-text);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.stat-card .unit {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--tr-text-muted);
+  margin-left: 4px;
+}
+
+/* ---------- 表格精致化 ---------- */
+.el-table {
+  --el-table-header-bg-color: var(--tr-surface-subtle);
+  --el-table-border-color: #edf1ed;
+  --el-table-row-hover-bg-color: #f4f8f5;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: var(--tr-text-secondary);
+  font-size: 12.5px;
+  padding: 11px 0;
+}
+
+.el-table td.el-table__cell {
+  padding: 12px 0;
+}
+
+.el-button {
+  font-weight: 500;
+}
+
+.el-dialog {
+  border-radius: 14px;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--tr-border);
+  padding: 18px 22px 14px;
+  margin-right: 0;
+}
+
+.el-dialog__body {
+  padding: 20px 22px;
+}
+
+.el-dialog__footer {
+  border-top: 1px solid var(--tr-border);
+  padding: 14px 22px;
+}
+
+/* ---------- 空状态 ---------- */
+.empty-block {
+  padding: 44px 16px;
+  text-align: center;
+  color: var(--tr-text-muted);
+  font-size: 13.5px;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cdd7cd;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aebcae;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 16px 14px 32px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .filter-bar .el-input,
+  .filter-bar .el-select {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
