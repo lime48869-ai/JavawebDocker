@@ -5,15 +5,12 @@ import com.agritrace.entity.TraceBatch;
 import com.agritrace.vo.BatchDetailVO;
 import com.agritrace.vo.BatchVO;
 import com.agritrace.vo.StageStatVO;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface TraceBatchMapper {
-
-    int insert(TraceBatch batch);
-
-    TraceBatch selectById(@Param("id") Long id);
+public interface TraceBatchMapper extends BaseMapper<TraceBatch> {
 
     TraceBatch selectByTraceCode(@Param("traceCode") String traceCode);
 
@@ -21,9 +18,9 @@ public interface TraceBatchMapper {
 
     BatchDetailVO selectDetailByCode(@Param("traceCode") String traceCode);
 
-    List<BatchVO> selectPage(@Param("q") BatchQuery query,
-                             @Param("producerId") Long producerId,
-                             @Param("farmerId") Long farmerId);
+    List<BatchVO> selectVoPage(@Param("q") BatchQuery query,
+                               @Param("producerId") Long producerId,
+                               @Param("farmerId") Long farmerId);
 
     long countPage(@Param("q") BatchQuery query,
                    @Param("producerId") Long producerId,
@@ -41,8 +38,6 @@ public interface TraceBatchMapper {
 
     /** 条件召回：已召回批次不会被重复置为召回，返回 0 表示状态已变化 */
     int recall(@Param("id") Long id);
-
-    int deleteById(@Param("id") Long id);
 
     long countByProduct(@Param("productId") Long productId);
 

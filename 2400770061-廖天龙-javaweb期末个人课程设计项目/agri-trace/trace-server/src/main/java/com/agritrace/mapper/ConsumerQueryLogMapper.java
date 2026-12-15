@@ -1,11 +1,10 @@
 package com.agritrace.mapper;
 
 import com.agritrace.entity.ConsumerQueryLog;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
-public interface ConsumerQueryLogMapper {
-
-    int insert(ConsumerQueryLog log);
+public interface ConsumerQueryLogMapper extends BaseMapper<ConsumerQueryLog> {
 
     long countAll();
 

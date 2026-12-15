@@ -32,7 +32,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public PageResult<UserVO> page(UserQuery query) {
         long total = userMapper.countPage(query);
-        List<UserVO> list = total == 0 ? List.of() : userMapper.selectPage(query);
+        List<UserVO> list = total == 0 ? List.of() : userMapper.selectVoPage(query);
         list.forEach(vo -> vo.setRoleName(RoleEnum.labelOf(vo.getRole())));
         return PageResult.of(total, query, list);
     }

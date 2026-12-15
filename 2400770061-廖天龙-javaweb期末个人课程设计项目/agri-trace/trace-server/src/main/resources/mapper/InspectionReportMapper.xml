@@ -2,14 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.agritrace.mapper.InspectionReportMapper">
-
-    <insert id="insert" parameterType="com.agritrace.entity.InspectionReport"
-            useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO inspection_report (batch_id, inspect_item, result, inspector_id, inspect_date, report_file, remark)
-        VALUES (#{batchId}, #{inspectItem}, #{result}, #{inspectorId}, #{inspectDate}, #{reportFile}, #{remark})
-    </insert>
-
-    <select id="selectByBatchId" resultType="com.agritrace.vo.InspectionVO">
+<select id="selectByBatchId" resultType="com.agritrace.vo.InspectionVO">
         SELECT i.id,
                i.inspect_item,
                i.result,

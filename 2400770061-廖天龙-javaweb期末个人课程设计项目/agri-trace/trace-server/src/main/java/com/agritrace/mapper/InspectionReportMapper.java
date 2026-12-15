@@ -2,13 +2,12 @@ package com.agritrace.mapper;
 
 import com.agritrace.entity.InspectionReport;
 import com.agritrace.vo.InspectionVO;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface InspectionReportMapper {
-
-    int insert(InspectionReport report);
+public interface InspectionReportMapper extends BaseMapper<InspectionReport> {
 
     List<InspectionVO> selectByBatchId(@Param("batchId") Long batchId);
 

@@ -92,7 +92,7 @@ public class CategoryServiceImpl implements CategoryService {
         category.setParentId(dto.getParentId());
         category.setSort(dto.getSort());
         category.setIcon(dto.getIcon());
-        categoryMapper.update(category);
+        categoryMapper.updateById(category);
     }
 
     @Override

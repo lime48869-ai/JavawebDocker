@@ -59,7 +59,7 @@ public class BatchServiceImpl implements BatchService {
         }
         long total = batchMapper.countPage(query, producerId, farmerId);
         List<BatchVO> list = total == 0 ? List.of()
-                : batchMapper.selectPage(query, producerId, farmerId);
+                : batchMapper.selectVoPage(query, producerId, farmerId);
         list.forEach(this::fillListNames);
         return PageResult.of(total, query, list);
     }

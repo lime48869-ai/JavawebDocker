@@ -1,20 +1,32 @@
-=== Docker & Compose Version ===
-Docker version 29.10.1, build c48360f
-Docker Compose version v5.8.1
+REPOSITORY                                                     TAG                  IMAGE ID       SIZE
+agritrace/server                                               1.0.0                5060a1bb35c0   369MB
+agritrace/web                                                  1.0.0                0172bbc66d2b   93.9MB
+agriorder/api                                                  v1                   715e8463a151   342MB
+agriorder/web                                                  v1                   d08c3835acc9   93.9MB
+campus-backend                                                 1.1                  be2a2d24388f   569MB
+ctts-backend                                                   v1.0.1               49e3890b51d8   758MB
+redis                                                          7-alpine             8da19c7399dc   57.8MB
+ctts-backend                                                   multi                e1e3507751e9   540MB
+hello-df                                                       v1                   091d4a261460   11.5MB
+ctts-backend                                                   single               4682b4e1676b   853MB
+localhost:8080/library/nginx                                   latest               988dc6ba913b   250MB
+nginx                                                          latest               05b8cb60c354   253MB
+kicbase/stable                                                 v0.0.51              4b06d21835bc   2.7GB
+registry.cn-hangzhou.aliyuncs.com/google_containers/kindnetd   v20260820-69b56db7   aa67f22ca961   138MB
+ghcr.io/flannel-io/flannel-cni-plugin                          v1.9.1-flannel3      9fccdf677e6e   17.4MB
+mysql                                                          8.0                  7dcddc01f13b   1.1GB
+mysql                                                          8.0.46               7dcddc01f13b   1.1GB
+goharbor/redis-photon                                          v2.11.0              a7fad8c1072a   232MB
+goharbor/harbor-registryctl                                    v2.11.0              fc63bf62e274   231MB
+goharbor/registry-photon                                       v2.11.0              545abacd68e7   120MB
+goharbor/nginx-photon                                          v2.11.0              7c0d9e6448be   213MB
+goharbor/harbor-log                                            v2.11.0              0bb83ec49d85   227MB
+goharbor/harbor-jobservice                                     v2.11.0              862d112096e0   232MB
+goharbor/harbor-core                                           v2.11.0              6092e6032acc   251MB
+goharbor/harbor-portal                                         v2.11.0              56c5e205bb7f   224MB
+goharbor/harbor-db                                             v2.11.0              103820016e01   393MB
+goharbor/prepare                                               v2.11.0              b7062a3af02c   326MB
+openjdk                                                        21-ea-jdk            9bc4a707f9e1   779MB
 
-=== Project Images ===
-REPOSITORY                                                     TAG                  IMAGE ID       CREATED        SIZE
-agritrace/web                                                  1.0.0                0172bbc66d2b   5 days ago     93.9MB
-agritrace/server                                               1.0.0                f53915636ca5   5 days ago     366MB
-agriorder/api                                                  v1                   715e8463a151   5 days ago     342MB
-agriorder/web                                                  v1                   d08c3835acc9   5 days ago     93.9MB
-redis                                                          7-alpine             8da19c7399dc   7 weeks ago    57.8MB
-mysql                                                          8.0                  7dcddc01f13b   7 months ago   1.1GB
-mysql                                                          8.0.46               7dcddc01f13b   7 months ago   1.1GB
-goharbor/redis-photon                                          v2.11.0              a7fad8c1072a   2 years ago    232MB
-
-=== Image Inspect Summary ===
-Image=[agritrace/server:1.0.0] User=app ExposedPorts=map[8080/tcp:{}] Size=366109756 WorkDir=/app
-Image=[agritrace/web:1.0.0] User= ExposedPorts=map[80/tcp:{}] Size=93848705 WorkDir=
-Image=[agriorder/api:v1] User=app ExposedPorts=map[8080/tcp:{}] Size=342384630 WorkDir=/app
-Image=[agriorder/web:v1] User= ExposedPorts=map[80/tcp:{}] Size=93854711 WorkDir=
+=== agri-app inspect ===
+369182053 app

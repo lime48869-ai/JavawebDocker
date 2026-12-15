@@ -1,5 +1,8 @@
 package com.agritrace.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -10,8 +13,10 @@ import java.time.LocalDateTime;
  * 生产批次（核心表）
  */
 @Data
+@TableName("trace_batch")
 public class TraceBatch {
 
+    @TableId(type = IdType.AUTO)
     private Long id;
     private String batchNo;
     private String traceCode;

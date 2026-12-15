@@ -2,14 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.agritrace.mapper.TraceRecordMapper">
-
-    <insert id="insert" parameterType="com.agritrace.entity.TraceRecord"
-            useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO trace_record (batch_id, stage_type, title, content, operator_id, record_time, image_urls, location)
-        VALUES (#{batchId}, #{stageType}, #{title}, #{content}, #{operatorId}, #{recordTime}, #{imageUrls}, #{location})
-    </insert>
-
-    <select id="selectByBatchId" resultType="com.agritrace.vo.RecordVO">
+<select id="selectByBatchId" resultType="com.agritrace.vo.RecordVO">
         SELECT r.id,
                r.stage_type,
                r.title,

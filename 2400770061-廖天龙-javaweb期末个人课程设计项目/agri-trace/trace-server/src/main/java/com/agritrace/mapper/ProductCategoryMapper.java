@@ -1,21 +1,14 @@
 package com.agritrace.mapper;
 
 import com.agritrace.entity.ProductCategory;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface ProductCategoryMapper {
+public interface ProductCategoryMapper extends BaseMapper<ProductCategory> {
 
     List<ProductCategory> selectAll();
-
-    ProductCategory selectById(@Param("id") Long id);
-
-    int insert(ProductCategory category);
-
-    int update(ProductCategory category);
-
-    int deleteById(@Param("id") Long id);
 
     int countChildren(@Param("parentId") Long parentId);
 

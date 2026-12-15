@@ -9,7 +9,7 @@
 
 ## 2. AI 参与的具体环节（如实说明）
 
-1. **架构梳理与代码骨架生成**：在确定贵州山地农产品溯源业务主线后，辅助生成 Spring Boot 实体类、MyBatis Mapper 接口与 XML 动态 SQL 模板、Vue 3 页面及公共组件初稿。
+1. **架构梳理与代码骨架生成**：在确定贵州山地农产品溯源业务主线后，辅助生成 Spring Boot 实体类（`@TableName` / `@TableId`）、MyBatis-Plus（`BaseMapper` + `LambdaQueryWrapper`）接口与 XML 联表映射模板、Vue 3 页面及公共组件初稿。
 2. **核心逻辑实现与排错辅助**：辅助编写与排查 `BatchServiceImpl` 状态机并发乐观锁、17 位溯源码校验位计算、`TraceAccessVerifier` 凭证校验、JWT 拦截器与全局异常处理逻辑。
 3. **容器化与编排配置编写**：协助生成前后端两阶段 `Dockerfile`、`docker-compose.yml`（网络/健康检查/命名卷配置）、Nginx 反向代理规则及 7 份 Kubernetes YAML 清单。
 4. **文档规范化整理**：协助梳理部署说明、接口文档、课程设计报告结构与表述润色。

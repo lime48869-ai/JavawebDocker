@@ -30,13 +30,7 @@
                  LEFT JOIN sys_user u ON u.id = p.producer_id
                  LEFT JOIN farm_base b ON b.id = p.base_id
     </sql>
-
-    <select id="selectById" resultType="com.agritrace.entity.Product">
-        SELECT <include refid="Base_Column_List"/>
-        FROM product WHERE id = #{id}
-    </select>
-
-    <select id="selectDetail" resultType="com.agritrace.vo.ProductVO">
+<select id="selectDetail" resultType="com.agritrace.vo.ProductVO">
         <include refid="Detail_Select"/>
         WHERE p.id = #{id}
     </select>
@@ -59,7 +53,7 @@
         </where>
     </sql>
 
-    <select id="selectPage" resultType="com.agritrace.vo.ProductVO">
+    <select id="selectVoPage" resultType="com.agritrace.vo.ProductVO">
         <include refid="Detail_Select"/>
         <include refid="Page_Where"/>
         ORDER BY p.created_at DESC, p.id DESC
@@ -72,34 +66,7 @@
                  LEFT JOIN product_category c ON c.id = p.category_id
         <include refid="Page_Where"/>
     </select>
-
-    <insert id="insert" parameterType="com.agritrace.entity.Product"
-            useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO product (category_id, product_name, spec, unit, producer_id, base_id, description, cover_url, status)
-        VALUES (#{categoryId}, #{productName}, #{spec}, #{unit}, #{producerId}, #{baseId}, #{description},
-                #{coverUrl}, #{status})
-    </insert>
-
-    <update id="update" parameterType="com.agritrace.entity.Product">
-        UPDATE product
-        <set>
-            <if test="categoryId != null">category_id = #{categoryId},</if>
-            <if test="productName != null">product_name = #{productName},</if>
-            <if test="spec != null">spec = #{spec},</if>
-            <if test="unit != null">unit = #{unit},</if>
-            <if test="baseId != null">base_id = #{baseId},</if>
-            <if test="description != null">description = #{description},</if>
-            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
-            <if test="status != null">status = #{status},</if>
-        </set>
-        WHERE id = #{id}
-    </update>
-
-    <delete id="deleteById">
-        DELETE FROM product WHERE id = #{id}
-    </delete>
-
-    <update id="updateStatus">
+<update id="updateStatus">
         UPDATE product SET status = #{status} WHERE id = #{id}
     </update>
 

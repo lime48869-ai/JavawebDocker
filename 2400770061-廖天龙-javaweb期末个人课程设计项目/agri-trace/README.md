@@ -7,7 +7,7 @@
 | 课程                  | 技术落点                                                                                    |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **MVVM 前端框架开发技术**   | Vue3（选项式 API）+ Vite + Vue Router + Vuex + Axios，组件化、路由守卫、作用域插槽、异步组件/Suspense、keep-alive |
-| **Java Web 后端开发技术** | Spring Boot 3 + MyBatis + MySQL 8 + Redis + JWT + BCrypt，分层架构、动态 SQL、多表关联、状态机与事务        |
+| **Java Web 后端开发技术** | Spring Boot 3 + MyBatis-Plus 3.5.5 + MySQL 8 + Redis + JWT + BCrypt，分层架构、Lambda 条件构造器、多表关联、状态机与事务 |
 | **Docker 云容器与管理技术** | 多阶段 Dockerfile、Compose 四容器编排、K8s（Deployment/Service/Ingress/ConfigMap/Secret/PVC/HPA）   |
 
 核心业务：企业为每批农产品生成唯一**溯源码**，按「种植 → 采摘 → 加工 → 质检 → 仓储 → 物流 → 销售」在事务中推进批次状态并登记环节流水；监管员可质检、召回；消费者凭码查看全链路时间线（需购买凭证，详见「溯源码访问控制」）。
@@ -156,7 +156,7 @@ agri-trace/
 │       │   ├── dto/ vo/ entity/   # 三层对象分离
 │       │   ├── exception/         # 业务异常 + 全局异常处理
 │       │   ├── interceptor/       # JWT 认证 + 角色授权
-│       │   ├── mapper/            # MyBatis 接口
+│       │   ├── mapper/            # MyBatis-Plus BaseMapper + 自定义 XML 联表映射
 │       │   ├── service/impl/      # 业务编排与事务
 │       │   └── utils/             # JWT、溯源码生成
 │       └── resources/
@@ -223,7 +223,7 @@ DRAFT → PLANTED → HARVESTED → PROCESSED → INSPECTED → STORED → SHIPP
 - JWT 无状态认证，拦截器解析后写入 `ThreadLocal`，请求结束清理；
 - `@RequireRole` 注解 + 拦截器做角色授权；Service 层再做**数据权限**（企业限本企业批次、农户限本基地）；
 - 退出登录把 Token 写入黑名单（Redis，TTL = 剩余有效期）；
-- MyBatis 全部使用 `#{}` 预编译，防注入；
+- MyBatis-Plus 参数化构造器与自定义 XML 全部使用 `#{}` 预编译，防注入；
 - 全局异常处理器区分 400/401/403/404/409/500，不向前端泄露堆栈。
 
 ### 5. 前端 MVVM 落点

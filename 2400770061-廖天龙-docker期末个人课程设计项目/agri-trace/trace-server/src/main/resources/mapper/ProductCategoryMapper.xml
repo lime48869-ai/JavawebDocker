@@ -8,34 +8,7 @@
         FROM product_category
         ORDER BY parent_id ASC, sort ASC, id ASC
     </select>
-
-    <select id="selectById" resultType="com.agritrace.entity.ProductCategory">
-        SELECT id, name, parent_id, sort, icon, created_at
-        FROM product_category WHERE id = #{id}
-    </select>
-
-    <insert id="insert" parameterType="com.agritrace.entity.ProductCategory"
-            useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO product_category (name, parent_id, sort, icon)
-        VALUES (#{name}, #{parentId}, #{sort}, #{icon})
-    </insert>
-
-    <update id="update" parameterType="com.agritrace.entity.ProductCategory">
-        UPDATE product_category
-        <set>
-            <if test="name != null">name = #{name},</if>
-            <if test="parentId != null">parent_id = #{parentId},</if>
-            <if test="sort != null">sort = #{sort},</if>
-            <if test="icon != null">icon = #{icon},</if>
-        </set>
-        WHERE id = #{id}
-    </update>
-
-    <delete id="deleteById">
-        DELETE FROM product_category WHERE id = #{id}
-    </delete>
-
-    <select id="countChildren" resultType="int">
+<select id="countChildren" resultType="int">
         SELECT COUNT(*) FROM product_category WHERE parent_id = #{parentId}
     </select>
 

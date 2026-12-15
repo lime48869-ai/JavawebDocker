@@ -37,7 +37,7 @@ public class ProductServiceImpl implements ProductService {
             producerId = UserContext.getUserId();
         }
         long total = productMapper.countPage(query, producerId);
-        List<ProductVO> list = total == 0 ? List.of() : productMapper.selectPage(query, producerId);
+        List<ProductVO> list = total == 0 ? List.of() : productMapper.selectVoPage(query, producerId);
         return PageResult.of(total, query, list);
     }
 
@@ -94,7 +94,7 @@ public class ProductServiceImpl implements ProductService {
         product.setDescription(dto.getDescription());
         product.setCoverUrl(dto.getCoverUrl());
         product.setStatus(dto.getStatus());
-        productMapper.update(product);
+        productMapper.updateById(product);
     }
 
     @Override

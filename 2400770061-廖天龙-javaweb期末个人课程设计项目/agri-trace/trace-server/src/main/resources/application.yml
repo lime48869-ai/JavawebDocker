@@ -44,14 +44,18 @@ spring:
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
 
-# ---------- MyBatis ----------
-mybatis:
+# ---------- MyBatis-Plus ----------
+mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: com.agritrace.entity
   configuration:
     map-underscore-to-camel-case: true
     default-fetch-size: 100
     default-statement-timeout: 30
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
 
 # ---------- 业务自定义配置 ----------
 agri:

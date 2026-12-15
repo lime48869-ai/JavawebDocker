@@ -1,25 +1,22 @@
-=== 1. Health Check & Frontend ===
-GET http://localhost:18080/actuator/health -> {"status":"UP"}
-GET http://localhost/ -> HTTP 200
-GET http://localhost/batches/1 (SPA history fallback) -> HTTP 200
-
-=== 2. POST /api/auth/login (admin) ===
-code=200, user=admin, role=ADMIN
-
-=== 3. GET /api/batches?pageNum=1&pageSize=3 ===
-code=200, total=20, first=GZ202611010002140 (销售)
-
-=== 4. GET /api/dashboard/overview ===
-{"code":200,"message":"success","data":{"totalBatches":20,"activeBatches":11,"finishedBatches":7,"recalledBatches":1,"totalProducts":11,"totalBases":6,"totalUsers":12,"totalQueries":55,"todayQueries":4,"stageStats":[{"stage":"DRAFT","stageName":"草稿","count":1},{"stage":"PLANTED","stageName":"种植","count":1},{"stage":"HARVESTED","stageName":"采摘","count":1},{"stage":"PROCESSED","stageName":"加工","count":4},{"stage":"INSPECTED","stageName":"质检","count":3},{"stage":"STORED","stageName":"仓储","count":1},{"stage":"SHIPPED","stageName":"物流","count":2},{"stage":"SOLD","stageName":"销售","count":7}],"recentBatches":[{"id":20,"batchNo":"BT20261101-214","traceCode":"GZ202611010002140","productId":3,"productName":"都匀毛尖（明前）","categoryName":"绿茶","coverUrl":"/products/maojian.jpg","baseId":3,"baseName":"都匀市毛尖镇茶园基地","producerId":5,"producerOrg":"都匀毛尖茶业有限公司","produceDate":"2026-12-10","quantity":300.00,"unit":"kg","currentStage":"SOLD","currentStageName":"销售","status":"FINISHED","statusName":"已完结","createdAt":"2026-12-10 08:30:00"},{"id":19,"batchNo":"BT20261031-213","traceCode":"GZ202610310002133","productId":9,"productName":"湄潭贡米","categoryName":"大米","coverUrl":"/products/rice.jpg","baseId":5,"baseName":"湄潭县永兴镇稻米基地","producerId":9,"producerOrg":"黔北粮油集团有限公司","produceDate":"2026-12-09","quantity":4000.00,"unit":"kg","currentStage":"PROCESSED","currentStageName":"加工","status":"ACTIVE","statusName":"在途","createdAt":"2026-12-09 14:20:00"},{"id":18,"batchNo":"BT20261029-212","traceCode":"GZ202610290002128","productId":7,"productName":"威宁黄心土豆","categoryName":"土豆","coverUrl":"/products/potato.jpg","baseId":6,"baseName":"修文县久长镇蔬菜基地","producerId":4,"producerOrg":"贵州黔道农业发展有限公司","produceDate":"2026-12-08","quantity":2500.00,"unit":"kg","currentStage":"SOLD","currentStageName":"销售","status":"FINISHED","statusName":"已完结","createdAt":"2026-12-08 11:00:00"},{"id":17,"batchNo":"BT20261028-211","traceCode":"GZ202610280002112","productId":5,"productName":"麻江蓝莓","categoryName":"蓝莓","coverUrl":"/products/blueberry.jpg","baseId":4,"baseName":"麻江县龙山蓝莓基地","producerId":4,"producerOrg":"贵州黔道农业发展有限公司","produceDate":"2026-12-07","quantity":450.00,"unit":"kg","currentStage":"INSPECTED","currentStageName":"质检","status":"ACTIVE","statusName":"在途","createdAt":"2026-12-07 10:15:00"},{"id":16,"batchNo":"BT20261027-210","traceCode":"GZ202610270002106","productId":6,"productName":"修文番茄","categoryName":"番茄","coverUrl":"/products/tomato.jpg","baseId":6,"baseName":"修文县久长镇蔬菜基地","producerId":4,"producerOrg":"贵州黔道农业发展有限公司","produceDate":"2026-12-06","quantity":800.00,"unit":"kg","currentStage":"PLANTED","currentStageName":"种植","status":"ACTIVE","statusName":"在途","createdAt":"2026-12-06 10:00:00"}],"trends":[{"date":"12-09","batches":1,"queries":8},{"date":"12-10","batches":1,"queries":10},{"date":"12-11","batches":0,"queries":0},{"date":"12-12","batches":0,"queries":0},{"date":"12-13","batches":0,"queries":0},{"date":"12-14","batches":0,"queries":0},{"date":"12-15","batches":0,"queries":4}]}}
-
-=== 5. GET /api/trace/hot?limit=3 ===
-{"code":200,"message":"success","data":[{"id":20,"batchNo":"BT20261101-214","traceCode":"GZ202611010002140","productId":3,"productName":"都匀毛尖（明前）","categoryName":"绿茶","coverUrl":"/products/maojian.jpg","baseId":3,"baseName":"都匀市毛尖镇茶园基地","producerId":5,"producerOrg":"都匀毛尖茶业有限公司","produceDate":"2026-12-10","quantity":300.00,"unit":"kg","currentStage":"SOLD","currentStageName":"销售","status":"FINISHED","statusName":"已完结","createdAt":"2026-12-10 08:30:00"},{"id":19,"batchNo":"BT20261031-213","traceCode":"GZ202610310002133","productId":9,"productName":"湄潭贡米","categoryName":"大米","coverUrl":"/products/rice.jpg","baseId":5,"baseName":"湄潭县永兴镇稻米基地","producerId":9,"producerOrg":"黔北粮油集团有限公司","produceDate":"2026-12-09","quantity":4000.00,"unit":"kg","currentStage":"PROCESSED","currentStageName":"加工","status":"ACTIVE","statusName":"在途","createdAt":"2026-12-09 14:20:00"},{"id":18,"batchNo":"BT20261029-212","traceCode":"GZ202610290002128","productId":7,"productName":"威宁黄心土豆","categoryName":"土豆","coverUrl":"/products/potato.jpg","baseId":6,"baseName":"修文县久长镇蔬菜基地","producerId":4,"producerOrg":"贵州黔道农业发展有限公司","produceDate":"2026-12-08","quantity":2500.00,"unit":"kg","currentStage":"SOLD","currentStageName":"销售","status":"FINISHED","statusName":"已完结","createdAt":"2026-12-08 11:00:00"}]}
-
-=== 6. GET /api/trace/query/GZ202609180001231 (with ADMIN token) ===
-code=200, product=修文贵长猕猴桃, stage=销售, records=7
-
-=== 7. Illegal State Machine Advance Check (batchId=1 SOLD) ===
+=== 1. Actuator Health ===
+{"status":"UP"}
+=== 2. Admin Login ===
+code=200, role=ADMIN, token_len=177
+=== 3. Bases LambdaQueryWrapper (all & keyword) ===
+all_code=200, all_count=6; kw_code=200, kw_count=2, first=修文县久长镇蔬菜基地
+=== 4. Safe PUT /api/bases/6 (BaseMapper.updateById) ===
+{"code":200,"message":"基地已更新"}
+=== 5. Products selectVoPage ===
+code=200, total=11, list_count=3, first=遵义红（特级）
+=== 6. Users selectVoPage ===
+code=200, total=12, list_count=3
+=== 7. Batches selectVoPage ===
+code=200, total=20, first_code=GZ202611010002140
+=== 8. Dashboard Overview ===
+code=200, totalBatches=20, totalQueries=57
+=== 9. Controlled Trace Query ===
+code=200, productName=, records=7
+=== 10. SOLD Batch 409 Check ===
 {"code":409,"message":"批次已完成全部环节，无法继续推进"}
-
-=== 8. Nginx Reverse Proxy /api/trace/hot ===
-GET http://localhost/api/trace/hot?limit=2 -> HTTP 200
+=== 11. OpenAPI Export ===
+paths=32, bytes=31275

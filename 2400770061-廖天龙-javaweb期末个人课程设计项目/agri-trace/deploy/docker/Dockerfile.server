@@ -13,12 +13,10 @@ WORKDIR /build
 # Maven 镜像配置（默认阿里云公共仓库，国内构建更快）
 COPY deploy/docker/maven-settings.xml /root/.m2/settings.xml
 
-# 先复制 pom 并预下载依赖，利用镜像层缓存加速二次构建
+# 复制 pom 与源码直接打包，配置重试参数避免 dependency:go-offline 在镜像源波动时卡顿
 COPY trace-server/pom.xml ./
-RUN mvn -B -q dependency:go-offline
-
 COPY trace-server/src ./src
-RUN mvn -B -q clean package -DskipTests
+RUN mvn -B clean package -DskipTests -Dmaven.wagon.http.retryHandler.count=3
 
 # ---------- 运行阶段 ----------
 FROM eclipse-temurin:17-jre-alpine

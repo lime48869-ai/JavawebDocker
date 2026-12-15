@@ -6,26 +6,12 @@
     <sql id="Base_Column_List">
         id, username, password_hash, real_name, role, phone, org_name, avatar, status, created_at, updated_at
     </sql>
-
-    <select id="selectById" resultType="com.agritrace.entity.SysUser">
-        SELECT <include refid="Base_Column_List"/>
-        FROM sys_user
-        WHERE id = #{id}
-    </select>
-
-    <select id="selectByUsername" resultType="com.agritrace.entity.SysUser">
+<select id="selectByUsername" resultType="com.agritrace.entity.SysUser">
         SELECT <include refid="Base_Column_List"/>
         FROM sys_user
         WHERE username = #{username}
     </select>
-
-    <insert id="insert" parameterType="com.agritrace.entity.SysUser"
-            useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO sys_user (username, password_hash, real_name, role, phone, org_name, avatar, status)
-        VALUES (#{username}, #{passwordHash}, #{realName}, #{role}, #{phone}, #{orgName}, #{avatar}, #{status})
-    </insert>
-
-    <update id="updateProfile" parameterType="com.agritrace.entity.SysUser">
+<update id="updateProfile" parameterType="com.agritrace.entity.SysUser">
         UPDATE sys_user
         <set>
             <if test="realName != null">real_name = #{realName},</if>
@@ -65,7 +51,7 @@
         </where>
     </sql>
 
-    <select id="selectPage" resultType="com.agritrace.vo.UserVO">
+    <select id="selectVoPage" resultType="com.agritrace.vo.UserVO">
         SELECT id, username, real_name, role, phone, org_name, avatar, status, created_at
         FROM sys_user
         <include refid="Page_Where"/>

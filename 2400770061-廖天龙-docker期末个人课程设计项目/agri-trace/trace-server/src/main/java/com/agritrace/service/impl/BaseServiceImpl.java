@@ -7,6 +7,8 @@ import com.agritrace.exception.BusinessException;
 import com.agritrace.mapper.FarmBaseMapper;
 import com.agritrace.mapper.ProductMapper;
 import com.agritrace.mapper.TraceBatchMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.agritrace.service.BaseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +30,13 @@ public class BaseServiceImpl implements BaseService {
     public List<FarmBase> list(String keyword) {
         // 数据权限：农户只看自己的基地；企业与管理员可查看全部（便于为产品选择产地）
         Long managerId = "FARMER".equals(UserContext.getRole()) ? UserContext.getUserId() : null;
-        return baseMapper.selectList(managerId, keyword);
+        String trimmed = keyword == null ? null : keyword.trim();
+        LambdaQueryWrapper<FarmBase> wrapper = Wrappers.<FarmBase>lambdaQuery()
+                .eq(managerId != null, FarmBase::getManagerId, managerId)
+                .and(trimmed != null && !trimmed.isEmpty(),
+                        w -> w.like(FarmBase::getBaseName, trimmed).or().like(FarmBase::getLocation, trimmed))
+                .orderByDesc(FarmBase::getCreatedAt, FarmBase::getId);
+        return baseMapper.selectList(wrapper);
     }
 
     @Override
@@ -76,7 +84,7 @@ public class BaseServiceImpl implements BaseService {
         if (UserContext.isAdmin() && dto.getManagerId() != null) {
             base.setManagerId(dto.getManagerId());
         }
-        baseMapper.update(base);
+        baseMapper.updateById(base);
     }
 
     @Override
